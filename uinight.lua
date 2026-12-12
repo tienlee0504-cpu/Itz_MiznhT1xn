@@ -60,25 +60,6 @@ local NightZSettings = {
     GhostY = 186,
     BadgeTilt = 29,
     BadgeSpin = 90,
-    CarParts = {
-        { Name = "Carbon1", Mesh = "rbxassetid://96885118544362", Size = Vector3.new(5.1137, 1.0817, 2.0712), Position = Vector3.new(0.0452, 0.5830, -0.0000) },
-        { Name = "Cover1", Mesh = "rbxassetid://128815395666130", Size = Vector3.new(3.6145, 0.5400, 2.0300), Position = Vector3.new(0.0000, 0.3700, 0.0000) },
-        { Name = "Dash1", Mesh = "rbxassetid://111741507523362", Size = Vector3.new(0.0120, 0.0420, 1.0013), Position = Vector3.new(-0.9500, 0.8150, 0.0000) },
-        { Name = "Glass1", Mesh = "rbxassetid://116142228796539", Size = Vector3.new(3.7597, 0.6063, 1.5593), Position = Vector3.new(-0.0500, 0.7912, 0.0000) },
-        { Name = "GlossBlack1", Mesh = "rbxassetid://82937876311316", Size = Vector3.new(4.3215, 0.9579, 2.0071), Position = Vector3.new(0.3758, 0.5739, 0.0000) },
-        { Name = "Glow1", Mesh = "rbxassetid://76291700910901", Size = Vector3.new(0.7128, 0.5886, 1.8855), Position = Vector3.new(-1.9336, 0.5589, -0.0000) },
-        { Name = "Gun1", Mesh = "rbxassetid://78144924814802", Size = Vector3.new(3.6207, 0.6007, 1.9900), Position = Vector3.new(0.0000, 0.3700, 0.0000) },
-        { Name = "Light1", Mesh = "rbxassetid://94558931971558", Size = Vector3.new(0.6913, 0.5621, 1.8365), Position = Vector3.new(-1.9250, 0.5478, -0.0000) },
-        { Name = "Logo1", Mesh = "rbxassetid://85676145000940", Size = Vector3.new(0.1310, 0.0731, 0.1500), Position = Vector3.new(-2.2019, 0.6127, 0.0000) },
-        { Name = "Paint1", Mesh = "rbxassetid://72456424034231", Size = Vector3.new(1.8256, 0.7764, 2.0420), Position = Vector3.new(1.5063, 0.5218, 0.0000) },
-        { Name = "Paint2", Mesh = "rbxassetid://108194475163777", Size = Vector3.new(1.3975, 0.7281, 2.0420), Position = Vector3.new(-1.6946, 0.4548, 0.0000) },
-        { Name = "Paint3", Mesh = "rbxassetid://70715501449707", Size = Vector3.new(1.6095, 0.7205, 2.0219), Position = Vector3.new(-0.1985, 0.4863, -0.0000) },
-        { Name = "Tail1", Mesh = "rbxassetid://87090353621085", Size = Vector3.new(0.4425, 0.5206, 1.7966), Position = Vector3.new(2.2994, 0.6160, 0.0000) },
-        { Name = "TailGlow1", Mesh = "rbxassetid://97875385361027", Size = Vector3.new(0.5050, 0.5831, 1.8586), Position = Vector3.new(2.2992, 0.6162, 0.0000) },
-        { Name = "Text1", Mesh = "rbxassetid://123692243246315", Size = Vector3.new(0.0040, 0.0456, 0.1971), Position = Vector3.new(2.5040, 0.5263, -0.0015) },
-        { Name = "Tire1", Mesh = "rbxassetid://75032771680899", Size = Vector3.new(3.7600, 0.7400, 2.0080), Position = Vector3.new(0.0000, 0.3700, 0.0000) },
-        { Name = "Trim1", Mesh = "rbxassetid://104420356737513", Size = Vector3.new(4.6220, 1.0530, 2.0414), Position = Vector3.new(0.2910, 0.5235, 0.0000) },
-    },
     TabTurn = 14,
     SlideTime = 1.05,
     SlideDrop = 34,
@@ -241,85 +222,6 @@ CardUtility.Tile = function(Card: Instance, Icon: string, Position: UDim2)
     return Tile
 end
 
-CarUtility.GetLook = function(Part: BasePart)
-    for _, Look in ipairs(NightZSettings.Looks) do
-        if string.sub(Part.Name, 1, #Look.Prefix) == Look.Prefix then return Look end
-    end
-end
-
-CarUtility.Paint = function(Part: BasePart)
-    local Look = CarUtility.GetLook(Part)
-
-    Part.Color = Look and Look.Color or Color3.new(1, 1, 1)
-    Part.Material = Look and Enum.Material.Neon or Enum.Material.SmoothPlastic
-    Part.Transparency = Look and Look.Transparency or 0
-    Part.Anchored = true
-    Part.CastShadow = false
-end
-
-CarUtility.AddBadge = function(Model: Model, Info: { [string]: any })
-    local Plate = InstanceUtility.Create("Part", {
-        Name = "Badge",
-        Size = Vector3.new(0.125, 0.002, 0.125),
-        CFrame = CFrame.new(Info.Position + Vector3.new(0, 0.006, 0)) * CFrame.Angles(0, 0, math.rad(NightZSettings.BadgeTilt)) * CFrame.Angles(0, math.rad(NightZSettings.BadgeSpin), 0),
-        Transparency = 1,
-        Anchored = true,
-        CastShadow = false,
-    }, Model)
-
-    InstanceUtility.Create("Decal", { Face = Enum.NormalId.Top, Texture = NightZSettings.Logo }, Plate)
-end
-
-CarUtility.Build = function(Model: Model, Info: { [string]: any })
-    local ok, Part = pcall(function()
-        return InsertService:CreateMeshPartAsync(Info.Mesh, Enum.CollisionFidelity.Box, Enum.RenderFidelity.Performance)
-    end)
-    if not ok then return end
-
-    Part.Name = Info.Name
-    Part.Size = Info.Size
-    Part.CFrame = CFrame.new(Info.Position)
-    CarUtility.Paint(Part)
-    Part.Parent = Model
-
-    if string.sub(Info.Name, 1, 4) ~= "Logo" then return end
-
-    CarUtility.AddBadge(Model, Info)
-end
-
-CarUtility.Load = function(Window: { [string]: any })
-    local Model = Instance.new("Model")
-    local left = #NightZSettings.CarParts
-    local start = os.clock()
-
-    for _, Info in ipairs(NightZSettings.CarParts) do
-        task.spawn(function()
-            CarUtility.Build(Model, Info)
-            left -= 1
-        end)
-    end
-
-    while left > 0 and os.clock() - start < 25 do
-        task.wait(0.1)
-    end
-
-    if #Model:GetChildren() == 0 then return end
-
-    Model.Parent = Window.Viewport
-
-    local cf, size = Model:GetBoundingBox()
-    local front = size.X > size.Z and cf.XVector or cf.ZVector
-
-    Window.Car = {
-        Model = Model,
-        Center = cf.Position,
-        Length = math.max(size.X, size.Z),
-        Front = front * NightZSettings.FrontSign,
-        Up = cf.YVector,
-        Side = front:Cross(cf.YVector) * NightZSettings.SideSign * NightZSettings.FrontSign,
-    }
-end
-
 CameraUtility.Copy = function(Pose: { [string]: number })
     local out = {}
 
@@ -432,7 +334,6 @@ PageUtility.Show = function(Window: { [string]: any }, Name: string)
 
     local Old = Window.Pages[Window.Current]
 
-    CameraUtility.Go(Window, { PageUtility.GetPose(Window, Name) })
     Window.Current = Name
 
     New.Position = UDim2.new(PageUtility.GetSlot(Name), 0, 0, NightZSettings.SlideDrop)
@@ -2138,7 +2039,7 @@ WindowUtility.BuildTop = function(Window: { [string]: any }, Config: { [string]:
         Image = NightZSettings.Logo,
     }, Top)
 
-    InstanceUtility.Text(Top, Config.Title or "NIGHT HUB", 25, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(104, 32))
+    InstanceUtility.Text(Top, Config.Title or "MiznhT1xn Hub", 25, Fonts.Heavy, NightZSettings.White, UDim2.fromOffset(104, 32))
     InstanceUtility.Text(Top, Config.SubTitle or "Z  S E R I E S", 12, Fonts.Bold, NightZSettings.Accent, UDim2.fromOffset(106, 64))
 
     local Nav = InstanceUtility.Create("Frame", {
@@ -2260,20 +2161,6 @@ WindowUtility.BuildStage = function(Window: { [string]: any })
 
     InstanceUtility.Create("UIScale", { Scale = 3.2 }, Window.Ghost)
 
-    Window.Viewport = InstanceUtility.Create("ViewportFrame", {
-        BackgroundTransparency = 1,
-        Size = UDim2.fromScale(1, 1),
-        Ambient = Color3.new(1, 1, 1),
-        LightColor = Color3.new(0, 0, 0),
-        LightDirection = Vector3.new(0, -1, 0),
-        ZIndex = 3,
-    }, Main)
-
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Window.Viewport)
-
-    Window.Camera = InstanceUtility.Create("Camera", { FieldOfView = 17 }, Window.Viewport)
-    Window.Viewport.CurrentCamera = Window.Camera
-
     Window.Dim = InstanceUtility.Create("Frame", {
         Size = UDim2.fromScale(1, 1),
         BackgroundColor3 = Color3.fromRGB(4, 4, 5),
@@ -2344,11 +2231,6 @@ DeviceUtility.Apply = function(Window: { [string]: any }, Kind: string)
     DeviceUtility.Blur(Window, false)
     Window.Lite = Kind == "Weak"
     Window.Banner.Visible = Window.Lite
-    Window.Settled = nil
-    Window.Queue = {}
-
-    IntroUtility.Prepare(Window)
-    task.spawn(IntroUtility.Play, Window)
 end
 
 DeviceUtility.Blur = function(Window: { [string]: any }, On: boolean)
@@ -2393,7 +2275,6 @@ DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any 
 
     if Device then
         DeviceUtility.Blur(Window, false)
-        task.spawn(IntroUtility.Play, Window)
 
         return
     end
@@ -2414,86 +2295,6 @@ DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any 
             end },
         },
     })
-end
-
-IntroUtility.Prepare = function(Window: { [string]: any })
-    Window.Pose = CameraUtility.Copy(NightZSettings.Poses.Intro)
-    Window.Goal = NightZSettings.Poses.Intro
-    Window.Viewport.Ambient = Color3.new(0, 0, 0)
-    Window.Viewport.ImageTransparency = 1
-    Window.Main.BackgroundColor3 = Color3.new(0, 0, 0)
-    Window.Layout.Position = UDim2.fromScale(0, 1)
-    Window.Main.Top.Position = UDim2.fromOffset(0, -120)
-    Window.Ghost.TextTransparency = 1
-    Window.GlowImage.ImageTransparency = 1
-    Window.Topo.ImageTransparency = 1
-end
-
-IntroUtility.AddCover = function(Window: { [string]: any }, Sign: number)
-    local side = if Sign > 0 then 1 else 0
-
-    local Cover = InstanceUtility.Create("Frame", {
-        AnchorPoint = Vector2.new(side, 0),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BorderSizePixel = 0,
-        Position = UDim2.fromScale(side, 0),
-        Size = UDim2.fromScale(0.5, 1),
-        ZIndex = 4,
-    }, Window.Main)
-
-    InstanceUtility.Create("UICorner", { CornerRadius = UDim.new(0, 56) }, Cover)
-
-    TweenService:Create(Cover, TweenInfo.new(NightZSettings.IntroWipe, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-        Size = UDim2.fromScale(0.17, 1),
-    }):Play()
-
-    task.delay(NightZSettings.IntroWipe, function()
-        TweenService:Create(Cover, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-            Size = UDim2.fromScale(0, 1),
-        }):Play()
-    end)
-
-    return Cover
-end
-
-IntroUtility.Finish = function(Window: { [string]: any })
-    InstanceUtility.Slide(Window.Layout, { Position = UDim2.fromScale(-PageUtility.GetSlot(Window.Current), 0) })
-    InstanceUtility.Slide(Window.Main.Top, { Position = UDim2.new() })
-    InstanceUtility.Tween(Window.Main, 1.2, { BackgroundColor3 = NightZSettings.Black })
-    InstanceUtility.Tween(Window.Ghost, 1.2, { TextTransparency = 0.74 })
-    InstanceUtility.Tween(Window.GlowImage, 1.2, { ImageTransparency = 0.35 })
-    InstanceUtility.Tween(Window.CarBg, 1.2, { ImageTransparency = 0 })
-    InstanceUtility.Tween(Window.Topo, 1.2, { ImageTransparency = 0.8 })
-end
-
-IntroUtility.Play = function(Window: { [string]: any })
-    if not Window.Lite and not Window.Car then
-        CarUtility.Load(Window)
-    end
-
-    if not Window.Car or Window.Lite then
-        IntroUtility.Finish(Window)
-
-        return
-    end
-
-    local Covers = { IntroUtility.AddCover(Window, 1), IntroUtility.AddCover(Window, -1) }
-
-    Window.Viewport.ImageTransparency = 0
-    task.wait(NightZSettings.IntroWipe + NightZSettings.IntroHold)
-
-    for _, Cover in ipairs(Covers) do
-        Cover:Destroy()
-    end
-
-    CameraUtility.Go(Window, { NightZSettings.Poses.IntroNear })
-    InstanceUtility.Tween(Window.Viewport, NightZSettings.IntroReveal, { Ambient = Color3.new(1, 1, 1) })
-    task.wait(NightZSettings.IntroReveal * 0.7)
-
-    CameraUtility.Go(Window, { NightZSettings.Poses.Home })
-    task.wait(0.55)
-
-    IntroUtility.Finish(Window)
 end
 
 NightZ.CreateWindow = function(Config: { [string]: any })
@@ -2573,13 +2374,16 @@ NightZ.CreateWindow = function(Config: { [string]: any })
     Window.Lite = device == "Weak"
     Window.Banner.Visible = Window.Lite
 
-    IntroUtility.Prepare(Window)
+    Window.Main.BackgroundColor3 = NightZSettings.Black
+    Window.Layout.Position = UDim2.fromScale(0, 0)
+    Window.Main.Top.Position = UDim2.new()
+    Window.Ghost.TextTransparency = 0.74
+    Window.GlowImage.ImageTransparency = 0.35
+    Window.Topo.ImageTransparency = 0.8
+    Window.CarBg.ImageTransparency = 0
 
     task.defer(DeviceUtility.Ask, Window, Config, device)
 
-    Window.Step = RunService.Heartbeat:Connect(function(dt: number)
-        CameraUtility.Step(Window, dt)
-    end)
 
     Window.SetDevice = function(Kind: string)
         DeviceUtility.Apply(Window, Kind)
@@ -2588,7 +2392,6 @@ NightZ.CreateWindow = function(Config: { [string]: any })
     Window.Restart = function()
         Config.Language = nil
         pcall(delfile, NightZSettings.DevicePath)
-        IntroUtility.Prepare(Window)
         DeviceUtility.Ask(Window, Config, nil)
     end
 
@@ -2642,7 +2445,6 @@ NightZ.CreateWindow = function(Config: { [string]: any })
         end
 
         Window.LanguageHook:Disconnect()
-        Window.Step:Disconnect()
         Window.Key:Disconnect()
         Window.DragEnd:Disconnect()
         Window.DragMove:Disconnect()
