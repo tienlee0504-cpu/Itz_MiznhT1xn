@@ -2284,7 +2284,7 @@ DeviceUtility.Ask = function(Window: { [string]: any }, Config: { [string]: any 
     WindowUtility.Dialog(Window, {
         Title = if isVietnamese then "THIáº¾T Bá» Cá»¦A Báº N" else "YOUR DEVICE",
         Content = if isVietnamese
-            then "MĂ¡y máº¡nh: cĂ³ siĂªu xe 3D lĂ m ná»n giao diá»‡n, ráº¥t Ä‘áº¹p nhÆ°ng náº·ng.\nMĂ¡y yáº¿u / Ä‘iá»‡n thoáº¡i: bá» xe, thay báº±ng banner nháº¹.\nÄá»•i láº¡i Ä‘Æ°á»£c trong Settings."
+            then "MĂ¡y máº¡nh: cĂ³ siĂªu xe 3D lĂ m ná»n giao diá»‡n, ráº¥t Ä‘áº¹p nhÆ°ng náºÂ·ng.\nMĂ¡y yáº¿u / Ä‘iá»‡n thoáº¡i: bá» xe, thay báº±ng banner nháº¹.\nÄá»•i láº¡i Ä‘Æ°á»£c trong Settings."
             else "Strong PC: a 3D supercar sits behind the interface, looks great but heavy.\nWeak PC / phone: no car, a light banner instead.\nYou can change this later in Settings.",
         Buttons = {
             { Name = if isVietnamese then "MĂ¡y Yáº¿u" else "Weak", Callback = function()
@@ -2376,7 +2376,6 @@ NightZ.CreateWindow = function(Config: { [string]: any })
 
     Window.Main.BackgroundColor3 = NightZSettings.Black
     Window.Layout.Position = UDim2.fromScale(0, 0)
-    Window.Main.Top.Position = UDim2.new()
     Window.Ghost.TextTransparency = 0.74
     Window.GlowImage.ImageTransparency = 0.35
     Window.Topo.ImageTransparency = 0.8
